@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  # Cérebro de Dados (PostgreSQL)
+  db-engine:
+    image: postgres:15-alpine
+    container_name: db-engine
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: discador_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # Motor de Voz (Asterisk)
+  as-engine:
+    image: andrius/asterisk:latest # Utilizando uma imagem leve e estável do Asterisk
+    container_name: as-engine
+    restart: always
+    ports:
+      # Portas de Sinalização SIP (MicroSIP / Zoiper / Tronco)
+      - "5060:5060/udp"
+      - "5060:5060/tcp"
+      # Portas de Áudio RTP (Voz) - Range curto otimizado para Windows
+      - "10000-10050:10000-10050/udp"
+    volumes:
+      # Mapeia a pasta local para dentro do container
+      - ./asterisk_conf:/etc/asterisk
+
+volumes:
+  pgdata:
